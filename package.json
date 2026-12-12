@@ -1,0 +1,17 @@
+{
+    "name": "xi-lily-bot",
+    "version": "1.0.0",
+    "description": "兮兮QQ机器人",
+    "type": "module",
+    "main": "index.js",
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "scripts": {
+        "start": "node index.js"
+    },
+    "dependencies": {
+        "axios": "^1.13.6",
+        "ws": "^8.18.0"
+    }
+}
