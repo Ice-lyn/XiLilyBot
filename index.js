@@ -444,7 +444,7 @@ async function callAPI(uid, data, pack, callback = (() => { }), status = {}) {
             ]
         };
 
-        if (config.debug) console.warn("QQ -> AI:\n" + JSON.stringify(sendData, null, 4));
+        if (config.console.moduleData) console.warn("QQ -> AI:\n" + JSON.stringify(sendData, null, 4));
 
 
         const response = await axios.post(modelCfg.url, sendData, {
