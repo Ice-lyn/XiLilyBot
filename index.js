@@ -431,7 +431,7 @@ async function callAPI(uid, data, pack, callback = (() => { }), status = {}) {
             temperature: config.ai.temperature,
             stream: config.ai.stream,
             tools: [
-                config.ai.deepseek_web ? [
+                ...config.ai.deepseek_web ? [
                     { "type": "deepseek_web_search" },
                     { "type": "deepseek_read_url" }
                 ] : [],
