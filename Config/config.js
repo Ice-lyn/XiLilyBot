@@ -2,14 +2,18 @@ import knowledge from './knowledge.js';
 import tools from './tools.js';
 
 export default {
-    debug: false,
-
     // 连接配置
     connect: {
         mode: 'forward',
         url: 'ws://10.248.238.188:3001/',
         token: '114514',
         reconnect: true,
+    },
+
+    // 控制台输出内容
+    console: {
+        WSPack: false,
+        moduleData: false,
     },
     
     // 可以使用/aichat指令的人
@@ -20,7 +24,7 @@ export default {
     ai: {
         key: "sk-00000000000000000000000000000000", // 请求密钥
         url: "https://api.deepseek.com/chat/completions", // 请求的ai端点
-        name: "deepseek-v4-flash", // 多模态模型名称
+        name: "deepseek-flash", // 多模态模型名称
         maxTokens: 50000, // token上线
         temperature: 1.3, // 模型温度
         stream: false, // 深度思考
@@ -51,7 +55,7 @@ export default {
         // 如果你的主模型支持视觉也可以开
         // 开启后会将视觉识别包装成标准工具发送给主模型
         lookai: {
-            enable: true,
+            enable: false,
             name: "sensenova-6.8-flash-lite",
             key: "sk-00000000000000000000000000000000",
             url: "https://token.sensenova.cn/v1/chat/completions"
@@ -162,7 +166,7 @@ export default {
         // 消息输入类型
         // 用于控制哪些东西可以发送给模型
         type: {
-            image: false, // 图片消息
+            image: true, // 图片消息
             audio: false, // 语音消息
             video: false // 视频消息
         }

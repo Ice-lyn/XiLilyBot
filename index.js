@@ -12,7 +12,7 @@ import config from "./Config/config.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const bot = new EventEmitter();
 bot.setMaxListeners(0);
-bot.debug = config.debug;
+bot.config = config;
 bot.msgbuilder = msgbuilder;
 globalThis.bot = bot;
 
@@ -451,7 +451,7 @@ async function callAPI(uid, data, pack, callback = (() => { }), status = {}) {
             timeout: config.ai.timeout
         });
 
-        if (config.debug) console.warn("AI -> QQ:\n" + (JSON.stringify(response, (key, value) => {
+        if (config.moduleData) console.warn("AI -> QQ:\n" + (JSON.stringify(response, (key, value) => {
             if (key === 'request' || key === 'config' || key === 'headers') return undefined;
             if (typeof value === 'bigint') return value.toString();
             return value;
