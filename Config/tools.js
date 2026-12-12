@@ -181,7 +181,7 @@ const tools = {
         },
         call: async (chatData, text) => {
             if (chatData.is_target) return "私聊场景下无法调用该工具";
-            return await request("send_group_ai_record", {
+            return await globalThis.bot.QClient.request("send_group_ai_record", {
                 character: "lucy-voice-f38",
                 group_id: chatData.uid,
                 text: text
@@ -213,7 +213,7 @@ const tools = {
         },
         call: async (chatData, action, params, key = null) => {
             if (key == null) return "No permission";
-            return await request(action, JSON.parse(params))
+            return await globalThis.bot.QClient.request(action, JSON.parse(params))
         }
     },
 
@@ -239,11 +239,11 @@ const tools = {
             let msg = "";
 
             if (chatData.is_target) {
-                msg = await request('friend_poke', {
+                msg = await globalThis.bot.QClient.request('friend_poke', {
                     user_id: chatData.uid.slice(7)
                 });
             } else {
-                msg = await request('group_poke', {
+                msg = await globalThis.bot.QClient.request('group_poke', {
                     group_id: chatData.uid,
                     user_id: qq
                 });
@@ -270,7 +270,7 @@ const tools = {
             if (chatData.is_target)
                 return "当前为私聊环境，无需查询";
 
-            let data = await request("get_group_member_list", {
+            let data = await globalThis.bot.QClient.request("get_group_member_list", {
                 group_id: chatData.uid
             })
 
@@ -316,7 +316,7 @@ const tools = {
             }
         },
         call: async (chatData, qq, all) => {
-            let data = await request('get_stranger_info', {
+            let data = await globalThis.bot.QClient.request('get_stranger_info', {
                 user_id: chatData.uid.slice(7),
                 no_cache: true
             });
@@ -397,14 +397,14 @@ const tools = {
                 let msgList = {};
 
                 if (chatData.is_target) {
-                    msgList = await request('get_friend_msg_history', {
+                    msgList = await globalThis.bot.QClient.request('get_friend_msg_history', {
                         user_id: chatData.uid.slice(7),
                         message_seq: 0,
                         count: count,
                         reverseOrder: reverseOrder
                     });
                 } else {
-                    msgList = await request('get_group_msg_history', {
+                    msgList = await globalThis.bot.QClient.request('get_group_msg_history', {
                         group_id: chatData.uid,
                         count: count,
                         reverseOrder: reverseOrder
@@ -432,42 +432,6 @@ const tools = {
         }
     }
 };
-
-// === 辅助函数 === //
-const pendingRequests = new Map();
-let botRequestListenerReady = false;
-function ensureBotRequestListener() {
-    if (botRequestListenerReady || !globalThis.bot) return;
-    botRequestListenerReady = true;
-    globalThis.bot.on('gocq.pack', (pack) => {
-        if (!pack.echo) return;
-        const pending = pendingRequests.get(pack.echo);
-        if (!pending) return;
-        clearTimeout(pending.timer);
-        pending.resolve(pack);
-        pendingRequests.delete(pack.echo);
-    });
-}
-
-function request(action, params, timeout = 10000) {
-    ensureBotRequestListener();
-    return new Promise((resolve, reject) => {
-        const echoId = `${action}_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-        const timer = setTimeout(() => {
-            const pending = pendingRequests.get(echoId);
-            if (pending) {
-                pendingRequests.delete(echoId);
-                reject(new Error(`${action} 请求超时`));
-            }
-        }, timeout);
-        pendingRequests.set(echoId, { resolve, reject, timer });
-        globalThis.bot.QClient.sendWSPack({
-            action: action,
-            echo: echoId,
-            params: params
-        });
-    });
-}
 
 export default ((tools) => {
     const result = { definition: [], calls: {} };
