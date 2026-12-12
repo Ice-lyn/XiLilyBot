@@ -30,6 +30,7 @@ export default {
         stream: false, // 深度思考
         timeout: 30000, // 超时时间
         errorMsg: false, // 向用户发送报错信息
+        deepseek_web: true, // 使用deepseek官方联网搜索
 
         untools: ["send_ws_pack"], // 禁用工具（填工具名）
 

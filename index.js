@@ -430,7 +430,13 @@ async function callAPI(uid, data, pack, callback = (() => { }), status = {}) {
             max_tokens: config.ai.maxTokens,
             temperature: config.ai.temperature,
             stream: config.ai.stream,
-            tools: activeTools.definition,
+            tools: [
+                config.ai.deepseek_web ? [
+                    { "type": "deepseek_web_search" },
+                    { "type": "deepseek_read_url" }
+                ] : [],
+                activeTools.definition
+            ],
             tool_choice: 'auto',
             messages: [
                 { role: 'system', content: systemPrompt },
