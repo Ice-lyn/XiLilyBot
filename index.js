@@ -435,7 +435,7 @@ async function callAPI(uid, data, pack, callback = (() => { }), status = {}) {
                     { "type": "deepseek_web_search" },
                     { "type": "deepseek_read_url" }
                 ] : [],
-                activeTools.definition
+                ...activeTools.definition
             ],
             tool_choice: 'auto',
             messages: [
