@@ -31,9 +31,7 @@ const toolsIndex = new Map( // 工具参数索引
 );
 
 const memoryDir = path.join(__dirname, 'memory');
-const memoryBakDir = path.join(__dirname, 'memory_bak');
 if (!fs.existsSync(memoryDir)) fs.mkdirSync(memoryDir, { recursive: true });
-if (!fs.existsSync(memoryBakDir)) fs.mkdirSync(memoryBakDir, { recursive: true });
 
 // 群聊
 const groupData = config.call.group;
@@ -856,74 +854,10 @@ function addMemory(uid, role, content, tool_calls = null, tool_call_id = null) {
 
     memory.push(message);
 
-    // 超出时备份并裁剪
-    // === 修改处：计算非 system 消息数量 === //
-    const normalCount = memory.filter(msg => msg.role !== 'system').length;
-    if (normalCount > config.memory.length) {
-        if (config.memory.bak) {
-            // 备份时排除 system 消息
-            const normalMemory = memory.filter(msg => msg.role !== 'system');
-            const removed = normalMemory.slice(0, normalCount - config.memory.length);
-            const bakPath = path.join(memoryBakDir, `${uid}.json`);
-            let bak = [];
-            if (fs.existsSync(bakPath)) bak = JSON.parse(fs.readFileSync(bakPath, 'utf8'));
-            bak.push(...removed);
-            fs.writeFileSync(bakPath, JSON.stringify(bak, null, 2));
-        }
-
-        // 安全裁剪（自动保留 system）
-        memory = safeSlice(memory, config.memory.length);
-        memoryMap.set(uid, memory);
-    }
-
     const filePath = path.join(memoryDir, `${uid}.json`);
     fs.writeFile(filePath, JSON.stringify(memory, null, 2), () => { });
 
     return memory;
-}
-
-// 安全裁剪：保持消息完整性
-function safeSlice(memory, maxLength) {
-    // === 修改处：提取 system 消息 === //
-    const systemMsg = memory.find(msg => msg.role === 'system');
-    const normalMemory = memory.filter(msg => msg.role !== 'system');
-
-    if (normalMemory.length <= maxLength) {
-        return memory; // 不需要裁剪
-    }
-
-    // 对普通消息进行裁剪
-    let sliced = normalMemory.slice(-maxLength);
-
-    // 检查第一条保留的消息是否是孤立的 tool 消息
-    if (sliced.length > 0 && sliced[0].role === 'tool' && sliced[0].tool_call_id) {
-        const startIndex = normalMemory.length - maxLength;
-        for (let i = startIndex - 1; i >= 0; i--) {
-            if (normalMemory[i].role === 'assistant' &&
-                normalMemory[i].tool_calls?.some(tc => tc.id === sliced[0].tool_call_id)) {
-                const realKeep = normalMemory.slice(i);
-                sliced = realKeep.slice(-maxLength - 1);
-                break;
-            }
-        }
-        if (sliced.length > 0 && sliced[0].role === 'tool') {
-            sliced = sliced.slice(1);
-        }
-    }
-
-    // 检查是否需要移除孤立的 tool 消息
-    if (normalMemory.length > maxLength) {
-        const removedAssistant = normalMemory[normalMemory.length - maxLength - 1];
-        if (removedAssistant?.role === 'assistant' && removedAssistant.tool_calls) {
-            const toolIds = new Set(removedAssistant.tool_calls.map(tc => tc.id));
-            sliced = sliced.filter(msg =>
-                !(msg.role === 'tool' && toolIds.has(msg.tool_call_id))
-            );
-        }
-    }
-
-    // === 修改处：将 system 消息放回最前面 === //
-    return systemMsg ? [systemMsg, ...sliced] : sliced;
 }
 
 // === 格式化消息相关 === //

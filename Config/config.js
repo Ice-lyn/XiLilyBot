@@ -217,10 +217,4 @@ export default {
             }
         },
     },
-
-    // === 记忆设置 === //
-    memory: {
-        length: 200, // 记忆长度
-        bak: true // 记忆清除时是否放入回收站
-    }
 }
