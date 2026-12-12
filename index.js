@@ -15,7 +15,14 @@ bot.setMaxListeners(0);
 bot.debug = config.debug;
 bot.msgbuilder = msgbuilder;
 globalThis.bot = bot;
-bot.QClient = new OneBotClient(config.connect);
+
+const QClient = new OneBotClient(config.connect);
+bot.QClient = QClient;
+
+bot.on("core.ready", async () => {
+    const { data } = await bot.QClient.request('get_login_info', {});
+    console.info(`收到账号：${data.nickname}(${data.user_id})`)
+})
 
 const memoryMap = new Map(); // 记忆缓存
 const tools = cleanTools(config.ai.tools, config.ai.untools); // 工具定义
@@ -935,7 +942,7 @@ async function formatMsg(pack, mode = 0) {
                         };
                     }
                     case 'at': {
-                        const info = await bot.QClient.getGroupMemberInfo(pack.group_id, t.data.qq);
+                        const info = await QClient.getGroupMemberInfo(pack.group_id, t.data.qq);
                         return {
                             type: "text",
                             text: `@${info.card || info.nickname || t.data.qq}`
@@ -977,7 +984,7 @@ async function formatMsg(pack, mode = 0) {
                     }
                     case 'reply': {
                         try {
-                            const replyPack = await bot.QClient.getMsg(t.data.id);
+                            const replyPack = await QClient.getMsg(t.data.id);
                             return {
                                 type: "text",
                                 text: `---引用消息(CQ码)---\n \`\`\`${replyPack.raw_message
@@ -1096,6 +1103,6 @@ function simpleCompress(uid) {
     return `简单压缩完成: ${memory.length} -> ${compressed.length} 条消息`;
 }
 
-bot.QClient.connect();
-process.once('SIGINT', () => bot.QClient.close());
-process.once('SIGTERM', () => bot.QClient.close());
+QClient.connect();
+process.once('SIGINT', () => QClient.close());
+process.once('SIGTERM', () => QClient.close());
